@@ -1,6 +1,4 @@
 using System;
-using System.IO;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
@@ -10,7 +8,7 @@ using Sharp.Shared.GameEvents;
 using Sharp.Shared.Listeners;
 using Sharp.Shared.Objects;
 
-namespace Kxnrl.Sparkle;
+namespace Kroytz.NoBlock;
 
 public sealed class NoBlock : IModSharpModule, IEventListener
 {

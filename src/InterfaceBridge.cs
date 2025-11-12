@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 using Sharp.Shared;
 using Sharp.Shared.Managers;
 
-namespace Kxnrl.Sparkle;
+namespace Kroytz.NoBlock;
 
 internal sealed class InterfaceBridge
 {
@@ -60,7 +60,7 @@ internal sealed class InterfaceBridge
         PhysicsQuery    = sharedSystem.GetPhysicsQueryManager();
         GameData        = sharedSystem.GetModSharp().GetGameData();
         LoggerFactory   = sharedSystem.GetLoggerFactory();
-        FileVersion     = FileVersionInfo.GetVersionInfo(Path.Combine(dllPath, "Sparkle.dll"));
+        FileVersion     = FileVersionInfo.GetVersionInfo(Path.Combine(dllPath, "NoBlock.dll"));
         FileTime        = GetSelfDBuildTime(dllPath);
 
         Directory.CreateDirectory(DataPath);
@@ -122,7 +122,7 @@ internal sealed class InterfaceBridge
         {
             _logger.LogError(e, "Failed to get timestamp");
 
-            return File.GetLastWriteTime(Path.Combine(dllPath, "StarDance.dll"));
+            return File.GetLastWriteTime(Path.Combine(dllPath, "NoBlock.dll"));
         }
     }
 }
