@@ -1,29 +1,30 @@
-using System;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Sharp.Shared;
 using Sharp.Shared.Enums;
+using Sharp.Shared.GameEntities;
 using Sharp.Shared.GameEvents;
 using Sharp.Shared.Listeners;
 using Sharp.Shared.Objects;
+using System;
 
 namespace Kroytz.NoBlock;
 
-public sealed class NoBlock : IModSharpModule, IEventListener
+public sealed class NoBlock : IModSharpModule, IEntityListener
 {
     public string DisplayName => "No Block";
     public string DisplayAuthor => "Kroytz";
 
-    int IEventListener.ListenerVersion => IEventListener.ApiVersion;
+    int IEntityListener.ListenerVersion => IEntityListener.ApiVersion;
 
-    int IEventListener.ListenerPriority => 1;
+    int IEntityListener.ListenerPriority => 1;
 
     private readonly ILogger<NoBlock> _logger;
     private readonly InterfaceBridge _bridge;
     private readonly ServiceProvider _serviceProvider;
 
-    private IConVar? _conVar;
+    private IConVar? _cvNoblockGrenades;
 
     public NoBlock(ISharedSystem sharedSystem,
         string dllPath,
@@ -47,9 +48,9 @@ public sealed class NoBlock : IModSharpModule, IEventListener
 
     public bool Init()
     {
-        _conVar = _bridge.ConVarManager.CreateConVar("ms_noblock",
+        _cvNoblockGrenades = _bridge.ConVarManager.CreateConVar("ms_noblock_grenades",
             false,
-            "Enable or disable no block feature",
+            "Whether to use noblock on grenade projectiles",
             ConVarFlags.GameDll);
 
         return true;
@@ -57,12 +58,12 @@ public sealed class NoBlock : IModSharpModule, IEventListener
 
     public void Shutdown()
     {
-        _bridge.EventManager.RemoveEventListener(this);
+        _bridge.EntityManager.RemoveEntityListener(this);
     }
 
     public void PostInit()
     {
-        _bridge.EventManager.InstallEventListener(this);
+        _bridge.EntityManager.InstallEntityListener(this);
     }
 
     public void OnAllModulesLoaded()
@@ -77,26 +78,14 @@ public sealed class NoBlock : IModSharpModule, IEventListener
     {
     }
 
-    void IEventListener.FireGameEvent(IGameEvent @event)
+    public void OnEntitySpawned(IBaseEntity entity)
     {
-        if (@event is IEventPlayerSpawn spawn)
+        if (_cvNoblockGrenades is null || !_cvNoblockGrenades.GetBool())
+            return;
+
+        if (entity.Classname.EndsWith("_projectile", StringComparison.OrdinalIgnoreCase))
         {
-            if (_conVar is null || !_conVar.GetBool())
-            {
-                return;
-            }
-
-            _bridge.ModSharp.InvokeFrameAction(() =>
-            {
-                var controller = spawn.Controller;
-                var pawn = spawn.Pawn;
-                if (controller is null || pawn is null || !controller.IsConnected() || !pawn.IsValid())
-                {
-                    return;
-                }
-
-                pawn.SetCollisionGroup(CollisionGroupType.Dissolving);
-            });
+            entity.SetCollisionGroup(CollisionGroupType.Debris);
         }
     }
 }
